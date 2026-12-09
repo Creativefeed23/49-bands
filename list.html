@@ -51,6 +51,7 @@
           <div style="display:flex; align-items:center; gap:20px; font-size:12px; letter-spacing:.06em; color:#8A8377; white-space:nowrap">
             <span>{{ band.date }}</span>
             <span>{{ band.venue }}</span>
+            <span style="color:#5C574E">Booked #{{ band.bookedNo }}</span>
             <span style="color:#5C574E">Tile {{ band.tile }}</span>
           </div>
         </div>
@@ -103,18 +104,22 @@ class Component extends DCLogic {
     };
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    let chronoNo = 0;
     const sortedBands = BANDS.concat(REPEATS.map(r => Object.assign({ repeat: true }, BANDS.find(b => b.key === r.key), r)))
       .sort((a, b) => dateKey(a.date) - dateKey(b.date))
-      .map(b => ({
-        no: b.repeat ? '' : b.no, name: b.name, date: b.date, venue: b.venue, tile: b.i + 1,
-        repeatStyle: b.repeat
-          ? 'flex:none; font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:#8A8377; border:1px solid #5C574E; padding:3px 7px 2px'
-          : 'display:none',
-        badgeStyle: dateKey(b.date) < today
-          ? 'flex:none; font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:#C9962C; border:1px solid #C9962C; padding:3px 7px 2px'
-          : 'display:none',
-        logoStyle: 'width:64px; height:40px; flex:none; background-image:url(logos/' + b.key + '.png); background-size:contain; background-position:left center; background-repeat:no-repeat'
-      }));
+      .map(b => {
+        if (!b.repeat) chronoNo++;
+        return {
+          no: b.repeat ? '' : chronoNo, bookedNo: b.no, name: b.name, date: b.date, venue: b.venue, tile: b.i + 1,
+          repeatStyle: b.repeat
+            ? 'flex:none; font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:#8A8377; border:1px solid #5C574E; padding:3px 7px 2px'
+            : 'display:none',
+          badgeStyle: dateKey(b.date) < today
+            ? 'flex:none; font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:#C9962C; border:1px solid #C9962C; padding:3px 7px 2px'
+            : 'display:none',
+          logoStyle: 'width:64px; height:40px; flex:none; background-image:url(logos/' + b.key + '.png); background-size:contain; background-position:left center; background-repeat:no-repeat'
+        };
+      });
 
     return { sortedBands };
   }
